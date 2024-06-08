@@ -7,7 +7,7 @@ export default defineConfig({
     minify: true,
     rollupOptions: {
       output: {
-        entryFileNames: 'projectname.js'
+        entryFileNames: 'wordle.js'
       }
     }
   },
