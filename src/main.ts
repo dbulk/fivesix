@@ -41,7 +41,7 @@ class Wordle extends HTMLElement {
         const overKey = this.renderer.inKey(event.offsetX, event.offsetY);
         if (overKey !== this.renderer.overKey) {
           this.renderer.overKey = overKey;
-          this.renderer.renderKeys();
+          this.renderer.renderKeys(this.game.keyboardStatus);
         }
       });
       lowcan.addEventListener('mousedown', (event) => {
@@ -65,7 +65,8 @@ class Game {
   currentCol = 0;
 
   private guesses = ['', '', '', '', '', ''];
-  private readonly hints = ['', '', '', '', '', ''];
+  private hints = ['', '', '', '', '', ''];
+  keyboardStatus: Record<string, string> = {};
 
   private readonly renderer: Renderer;
 
@@ -126,7 +127,7 @@ class Game {
   }
 
   render (): void {
-    this.renderer.render(this.guesses, [this.currentRow, this.currentCol], this.hints);
+    this.renderer.render(this.guesses, [this.currentRow, this.currentCol], this.hints, this.keyboardStatus);
   }
 
   validateWord (word: string): boolean {
@@ -138,18 +139,53 @@ class Game {
   }
 
   updateHints (): void {
-    // we're dealing with the word in currentRow
-    const word = this.guesses[this.currentRow];
+    // The encodes hints as:
+    //  '0' no match
+    //  '1' incorrect placement
+    //  '2' correct placement.
+    //
+    // Note that this requires two passes because doing this all
+    // at once wouldn't correctly mark as 'no match' those letters
+    // that are incorrectly placed but already matched elsewhere.
+    const guess = this.guesses[this.currentRow];
     let hint = '';
-    for (let i = 0; i < 5; ++i) {
-      if (word.charAt(i) === this.word.charAt(i)) {
+    const correctPositions: boolean[] = Array(5).fill(false);
+    const wordLetterCount: Record<string, number> = {};
+
+    // Populate wordLetterCount with counts of each letter in the target word
+    for (let i = 0; i < 5; i++) {
+      const letter = this.word[i];
+      wordLetterCount[letter] = (wordLetterCount[letter] ?? 0) + 1;
+    }
+
+    // First pass to identify correct positions
+    for (let i = 0; i < 5; i++) {
+      const guessLetter = guess[i];
+      if (guess[i] === this.word[i]) {
         hint += '2';
-      } else if (this.word.match(word.charAt(i))) {
-        hint += '1';
+        correctPositions[i] = true;
+        wordLetterCount[guessLetter]--;
+        this.keyboardStatus[guessLetter] = '2';
       } else {
         hint += '0';
+        if (this.word.includes(guessLetter) && (wordLetterCount[guessLetter] ?? 0) > 0) {
+          this.keyboardStatus[guessLetter] = this.keyboardStatus[guessLetter] === '2' ? '2' : '1'; // Update to yellow only if it's not already green
+        } else {
+          this.keyboardStatus[guessLetter] = this.keyboardStatus[guessLetter] ?? '0'; // Default to grey if not already set
+        }
       }
     }
+
+    // Second pass to identify present but wrong positions (yellow)
+    for (let i = 0; i < 5; i++) {
+      const guessLetter = guess[i];
+      if (hint[i] === '0' && wordLetterCount[guessLetter] > 0) {
+        hint = hint.slice(0, i) + '1' + hint.slice(i + 1);
+        wordLetterCount[guessLetter]--;
+        this.keyboardStatus[guessLetter] = this.keyboardStatus[guessLetter] === '2' ? '2' : '1'; // Update to yellow only if it's not already green
+      }
+    }
+
     this.hints[this.currentRow] = hint;
   }
 }
@@ -164,6 +200,7 @@ class Renderer {
   private readonly keySize = 45;
   private readonly keySpacing = 10;
   private readonly keyHOffset = [30, 45, 75];
+  private readonly colormap = { 0: '#DADADA', 1: '#EC9806', 2: '#3DED97' };
 
   setCanvas (can: HTMLCanvasElement, ctx: CanvasRenderingContext2D, lowcan: HTMLCanvasElement, lowctx: CanvasRenderingContext2D): void {
     this.can = can;
@@ -184,7 +221,7 @@ class Renderer {
     this.keyCan.style.marginTop = '15px';
   }
 
-  render (guesses: string[], position: number[], hints: string[]): void {
+  render (guesses: string[], position: number[], hints: string[], keyStatus: Record<string, string>): void {
     this.ctx.clearRect(0, 0, 1000, 1000);
     this.ctx.fillStyle = '#ded';
     this.ctx.fillRect(0, 0, 1000, 1200);
@@ -196,10 +233,9 @@ class Renderer {
       for (let ii = 0; ii < 5; ++ii) {
         this.ctx.fillStyle = '#fff';
         if (hints.length > i) {
-          if (hints[i].charAt(ii) === '1') {
-            this.ctx.fillStyle = '#EC9806';
-          } else if (hints[i].charAt(ii) === '2') {
-            this.ctx.fillStyle = '#3DED97';
+          const color = this.colormap[hints[i][ii]];
+          if (color !== undefined) {
+            this.ctx.fillStyle = color;
           }
         }
         this.ctx.lineWidth = position[0] === i && position[1] === ii ? 3 : 1;
@@ -221,10 +257,10 @@ class Renderer {
       }
     }
 
-    this.renderKeys();
+    this.renderKeys(keyStatus);
   }
 
-  renderKeys (): void {
+  renderKeys (status: Record<string, string>): void {
     this.keyCtx.clearRect(0, 0, this.keyCan.width, this.keyCan.height);
     this.keyCtx.strokeStyle = 'black';
     this.keyCtx.font = '35px sans-serif';
@@ -233,10 +269,17 @@ class Renderer {
 
     for (let i = 0; i < this.letters.length; ++i) {
       for (let ii = 0; ii < this.letters[i].length; ++ii) {
+        const letterStatus = status[this.letters[i][ii]];
+        if (letterStatus === undefined) {
+          this.keyCtx.fillStyle = '#fff';
+        } else {
+          this.keyCtx.fillStyle = this.colormap[letterStatus];
+        }
         this.keyCtx.lineWidth = this.overKey === this.letters[i].charAt(ii) ? 3 : 1;
         this.keyCtx.beginPath();
         this.keyCtx.roundRect(this.keyHOffset[i] + ii * (this.keySize + this.keySpacing), 20 + (this.keySize + this.keySpacing) * i, this.keySize, this.keySize, [10]);
         this.keyCtx.stroke();
+        this.keyCtx.fill();
 
         this.keyCtx.fillStyle = '#000';
         this.keyCtx.fillText(this.letters[i].charAt(ii), this.keyHOffset[i] + 23 + ii * (this.keySize + this.keySpacing), 63 + (this.keySize + this.keySpacing) * i);
