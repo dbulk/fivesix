@@ -37,6 +37,13 @@ class Wordle extends HTMLElement {
       this.renderer.setCanvas(can, ctx, lowcan, lowctx);
       this.game.newGame();
       document.addEventListener('keydown', (event) => { this.game.keyEvent(event); });
+      lowcan.addEventListener('mousemove', (event) => {
+        const overKey = this.renderer.inKey(event.offsetX, event.offsetY);
+        if (overKey !== this.renderer.overKey) {
+          this.renderer.overKey = overKey;
+          this.renderer.renderKeys();
+        }
+      });
     }
   }
 }
@@ -123,11 +130,15 @@ class Game {
 }
 
 class Renderer {
+  overKey: string = '';
   private can!: HTMLCanvasElement;
   private ctx!: CanvasRenderingContext2D;
   private keyCan!: HTMLCanvasElement;
   private keyCtx!: CanvasRenderingContext2D;
-  private readonly lets = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM⌫⏎'];
+  private readonly letters = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM⌫⏎'];
+  private readonly keySize = 45;
+  private readonly keySpacing = 10;
+  private readonly keyHOffset = [30, 45, 75];
 
   setCanvas (can: HTMLCanvasElement, ctx: CanvasRenderingContext2D, lowcan: HTMLCanvasElement, lowctx: CanvasRenderingContext2D): void {
     this.can = can;
@@ -145,11 +156,12 @@ class Renderer {
     this.keyCan.height = 200;
     this.keyCan.style.width = `${this.keyCan.width}px`;
     this.keyCan.style.height = `${this.keyCan.height}px`;
+    this.keyCan.style.marginTop = '15px';
   }
 
   render (guesses: string[], position: number[], hints: string[]): void {
     this.ctx.clearRect(0, 0, 1000, 1000);
-    this.ctx.fillStyle = '#ffd';
+    this.ctx.fillStyle = '#ded';
     this.ctx.fillRect(0, 0, 1000, 1200);
 
     // render blocks
@@ -188,23 +200,46 @@ class Renderer {
   }
 
   renderKeys (): void {
+    this.keyCtx.clearRect(0, 0, this.keyCan.width, this.keyCan.height);
     this.keyCtx.strokeStyle = 'black';
     this.keyCtx.font = '35px sans-serif';
     this.keyCtx.textAlign = 'center';
     this.keyCtx.textBaseline = 'bottom';
 
-    const off = [30, 45, 75];
-    for (let i = 0; i < this.lets.length; ++i) {
-      for (let ii = 0; ii < this.lets[i].length; ++ii) {
-        this.keyCtx.lineWidth = 1;
+    for (let i = 0; i < this.letters.length; ++i) {
+      for (let ii = 0; ii < this.letters[i].length; ++ii) {
+        this.keyCtx.lineWidth = this.overKey === this.letters[i].charAt(ii) ? 3 : 1;
         this.keyCtx.beginPath();
-        this.keyCtx.roundRect(off[i] + ii * 55, 20 + 55 * i, 45, 45, [10]);
+        this.keyCtx.roundRect(this.keyHOffset[i] + ii * (this.keySize + this.keySpacing), 20 + (this.keySize + this.keySpacing) * i, this.keySize, this.keySize, [10]);
         this.keyCtx.stroke();
 
         this.keyCtx.fillStyle = '#000';
-        this.keyCtx.fillText(this.lets[i].charAt(ii), off[i] + 23 + ii * 55, 63 + 55 * i);
+        this.keyCtx.fillText(this.letters[i].charAt(ii), this.keyHOffset[i] + 23 + ii * (this.keySize + this.keySpacing), 63 + (this.keySize + this.keySpacing) * i);
       }
     }
+  }
+
+  inKey (x: number, y: number): string {
+    //    20 + (this.keySize + this.keySpacing) * i
+    y -= 20;
+    let row = null;
+    if (y > 0 && y < (this.keySize)) {
+      row = 0;
+    } else if (y > (this.keySize + this.keySpacing) && y < (this.keySize * 2 + this.keySpacing)) {
+      row = 1;
+    } else if (y > (this.keySize * 2 + this.keySpacing * 2) && y < (this.keySize * 3 + this.keySpacing * 2)) {
+      row = 2;
+    }
+    if (row === null) {
+      return '';
+    }
+    x -= this.keyHOffset[row];
+    x = x / (this.keySize + this.keySpacing);
+    const xind = Math.floor(x);
+    if (xind >= 0 && xind < this.letters[row].length && x - xind < (1 - this.keySpacing / this.keySize)) {
+      return this.letters[row].charAt(xind);
+    }
+    return '';
   }
 }
 customElements.define('wordle-game', Wordle);
