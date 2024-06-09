@@ -44,6 +44,17 @@ class Wordle extends HTMLElement {
           this.renderer.renderKeys();
         }
       });
+      lowcan.addEventListener('mousedown', (event) => {
+        const k = this.renderer.inKey(event.offsetX, event.offsetY);
+        const isLetter = k.length === 1 && /[a-zA-Z]/.test(k);
+        if (isLetter) {
+          this.game.doLetter(k);
+        } else if (k === '⌫') {
+          this.game.doBackSpace();
+        } else if (k === '⏎') {
+          this.game.doEnter();
+        }
+      });
     }
   }
 }
@@ -80,23 +91,37 @@ class Game {
     const k = event.key;
     const isLetter = k.length === 1 && /[a-zA-Z]/.test(k);
     if (isLetter) {
-      if (this.currentCol < 4 || (this.currentCol === 4 && this.guesses[this.currentRow].length === 4)) {
-        this.guesses[this.currentRow] += k.toUpperCase();
-        this.currentCol++;
-        this.render();
-      }
-    } else if (k === 'Backspace' && this.guesses[this.currentRow].length > 0) {
+      this.doLetter(k);
+    } else if (k === 'Backspace') {
+      this.doBackSpace();
+    } else if (k === 'Enter') {
+      this.doEnter();
+    }
+  }
+
+  doLetter (k: string): void {
+    if (this.currentCol < 4 || (this.currentCol === 4 && this.guesses[this.currentRow].length === 4)) {
+      this.guesses[this.currentRow] += k.toUpperCase();
+      this.currentCol++;
+      this.render();
+    }
+  }
+
+  doBackSpace (): void {
+    if (this.guesses[this.currentRow].length > 0) {
       this.guesses[this.currentRow] = this.guesses[this.currentRow].slice(0, -1);
       this.currentCol--;
       this.render();
-    } else if (k === 'Enter') {
-      const isWord = this.validateWord(this.guesses[this.currentRow]);
-      if (isWord) {
-        this.updateHints();
-        this.currentRow++;
-        this.currentCol = 0;
-        this.render();
-      }
+    }
+  }
+
+  doEnter (): void {
+    const isWord = this.validateWord(this.guesses[this.currentRow]);
+    if (isWord) {
+      this.updateHints();
+      this.currentRow++;
+      this.currentCol = 0;
+      this.render();
     }
   }
 
