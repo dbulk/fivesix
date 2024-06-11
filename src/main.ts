@@ -31,7 +31,7 @@ class Wordle extends HTMLElement {
     msg.style.fontSize = "18px";
     msg.style.margin = "10px 0px 0px 0px";
     msg.innerHTML = "";
-    msg.style.width = "250px";
+    msg.style.width = "200px";
     msg.style.userSelect = 'none';
 
     const buttonStyle = document.createElement("style");
@@ -56,7 +56,7 @@ class Wordle extends HTMLElement {
       -webkit-user-select: none;
       touch-action: manipulation;
       vertical-align: middle;
-      width: 150px;
+      width: 120px;
      }
     
      button:hover {
@@ -77,6 +77,17 @@ class Wordle extends HTMLElement {
     uidiv.style.paddingBottom = "5px";
     uidiv.appendChild(newGameButton);
     const lowcan = document.createElement("canvas");
+
+    uidiv.style.marginLeft = 'auto';
+    uidiv.style.marginRight = 'auto';
+    div.style.marginLeft = 'auto';
+    div.style.marginRight = 'auto';
+    can.style.marginLeft = 'auto';
+    can.style.marginRight = 'auto';
+    lowcan.style.marginLeft = 'auto';
+    lowcan.style.marginRight = 'auto';
+
+
     shadow.appendChild(div);
     div.appendChild(uidiv);
     div.appendChild(can);
@@ -153,6 +164,7 @@ class Game {
     this.currentCol = 0;
     this.keyboardStatus = {};
     this.gameOver = false;
+    this.msg.innerText = "";
     this.render();
   }
 
@@ -309,9 +321,9 @@ class Renderer {
   private keyCan!: HTMLCanvasElement;
   private keyCtx!: CanvasRenderingContext2D;
   private readonly letters = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM⌫⏎"];
-  private readonly keySize = 45;
-  private readonly keySpacing = 10;
-  private readonly keyHOffset = [30, 45, 75];
+  private readonly keySize = 30;
+  private readonly keySpacing = 5;
+  private readonly keyHOffset = [8, 20, 40];
   private readonly colormap = { 0: "#DADADA", 1: "#EC9806", 2: "#3DED97" };
 
   setCanvas(
@@ -323,16 +335,16 @@ class Renderer {
     this.can = can;
     this.ctx = ctx;
     this.can.style.border = "1px solid black";
-    this.can.style.width = "400px";
-    this.can.style.height = "500px";
     this.can.width = 800;
     this.can.height = 1000;
+    this.can.style.width = `${this.can.width*0.4}px`;
+    this.can.style.height = `${this.can.height*0.4}px`;
 
     this.keyCan = lowcan;
     this.keyCtx = lowctx;
     this.keyCan.style.border = "1px solid black";
-    this.keyCan.width = 600;
-    this.keyCan.height = 200;
+    this.keyCan.width = 360;
+    this.keyCan.height = 120;
     this.keyCan.style.width = `${this.keyCan.width}px`;
     this.keyCan.style.height = `${this.keyCan.height}px`;
     this.keyCan.style.marginTop = "15px";
@@ -389,7 +401,7 @@ class Renderer {
   renderKeys(status: Record<string, string>): void {
     this.keyCtx.clearRect(0, 0, this.keyCan.width, this.keyCan.height);
     this.keyCtx.strokeStyle = "black";
-    this.keyCtx.font = "35px sans-serif";
+    this.keyCtx.font = "24px sans-serif";
     this.keyCtx.textAlign = "center";
     this.keyCtx.textBaseline = "bottom";
 
@@ -406,10 +418,10 @@ class Renderer {
         this.keyCtx.beginPath();
         this.keyCtx.roundRect(
           this.keyHOffset[i] + ii * (this.keySize + this.keySpacing),
-          20 + (this.keySize + this.keySpacing) * i,
+          10 + (this.keySize + this.keySpacing) * i,
           this.keySize,
           this.keySize,
-          [10]
+          [8]
         );
         this.keyCtx.stroke();
         this.keyCtx.fill();
@@ -417,16 +429,15 @@ class Renderer {
         this.keyCtx.fillStyle = "#000";
         this.keyCtx.fillText(
           this.letters[i].charAt(ii),
-          this.keyHOffset[i] + 23 + ii * (this.keySize + this.keySpacing),
-          63 + (this.keySize + this.keySpacing) * i
+          this.keyHOffset[i] + 15 + ii * (this.keySize + this.keySpacing),
+          39 + (this.keySize + this.keySpacing) * i
         );
       }
     }
   }
 
   inKey(x: number, y: number): string {
-    //    20 + (this.keySize + this.keySpacing) * i
-    y -= 20;
+    y -= 10;
     let row = null;
     if (y > 0 && y < this.keySize) {
       row = 0;
