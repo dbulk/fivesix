@@ -1,4 +1,4 @@
-import words from "./words.json";
+import words from './words.json';
 const wordSet = new Set(words);
 
 class Wordle extends HTMLElement {
@@ -6,35 +6,35 @@ class Wordle extends HTMLElement {
   game: Game;
   renderer: Renderer;
 
-  constructor() {
+  constructor () {
     super();
     this.renderer = new Renderer();
     this.game = new Game(this.renderer);
   }
 
-  connectedCallback(): void {
-    const shadow = this.attachShadow({ mode: "open" });
+  connectedCallback (): void {
+    const shadow = this.attachShadow({ mode: 'open' });
 
-    const div = document.createElement("div");
-    div.style.display = "flex";
-    div.style.alignItems = "center";
-    div.style.justifyContent = "center";
-    div.style.flexDirection = "column";
+    const div = document.createElement('div');
+    div.style.display = 'flex';
+    div.style.alignItems = 'center';
+    div.style.justifyContent = 'center';
+    div.style.flexDirection = 'column';
 
-    const can = document.createElement("canvas");
+    const can = document.createElement('canvas');
     can.tabIndex = 0;
-    const uidiv = document.createElement("div");
-    uidiv.style.display = "flex";
-    uidiv.style.flexDirection = "row";
-    const msg = document.createElement("p");
-    msg.style.fontFamily = "sans-serif";
-    msg.style.fontSize = "18px";
-    msg.style.margin = "10px 0px 0px 0px";
-    msg.innerHTML = "";
-    msg.style.width = "200px";
+    const uidiv = document.createElement('div');
+    uidiv.style.display = 'flex';
+    uidiv.style.flexDirection = 'row';
+    const msg = document.createElement('p');
+    msg.style.fontFamily = 'sans-serif';
+    msg.style.fontSize = '18px';
+    msg.style.margin = '10px 0px 0px 0px';
+    msg.innerHTML = '';
+    msg.style.width = '200px';
     msg.style.userSelect = 'none';
 
-    const buttonStyle = document.createElement("style");
+    const buttonStyle = document.createElement('style');
     buttonStyle.textContent = `
     button {
       background-color: #fff;
@@ -71,12 +71,12 @@ class Wordle extends HTMLElement {
     `;
 
     uidiv.appendChild(msg);
-    const newGameButton = document.createElement("button");
-    newGameButton.textContent = "New Game";
+    const newGameButton = document.createElement('button');
+    newGameButton.textContent = 'New Game';
     newGameButton.appendChild(buttonStyle);
-    uidiv.style.paddingBottom = "5px";
+    uidiv.style.paddingBottom = '5px';
     uidiv.appendChild(newGameButton);
-    const lowcan = document.createElement("canvas");
+    const lowcan = document.createElement('canvas');
 
     uidiv.style.marginLeft = 'auto';
     uidiv.style.marginRight = 'auto';
@@ -87,7 +87,6 @@ class Wordle extends HTMLElement {
     lowcan.style.marginLeft = 'auto';
     lowcan.style.marginRight = 'auto';
 
-
     shadow.appendChild(div);
     div.appendChild(uidiv);
     div.appendChild(can);
@@ -95,25 +94,25 @@ class Wordle extends HTMLElement {
 
     this.game.msg = msg;
 
-    const ctx = can.getContext("2d");
-    const lowctx = lowcan.getContext("2d");
+    const ctx = can.getContext('2d');
+    const lowctx = lowcan.getContext('2d');
 
-    newGameButton.addEventListener("click", () => {
+    newGameButton.addEventListener('click', () => {
       this.game.newGame();
       can.focus();
     });
 
     if (ctx === null || lowctx === null) {
-      console.error("Cannot create context");
+      console.error('Cannot create context');
     } else {
       this.ctx = ctx;
       this.renderer.setCanvas(can, ctx, lowcan, lowctx);
       this.game.newGame();
-      document.addEventListener("keydown", (event) => {
+      document.addEventListener('keydown', (event) => {
         this.game.keyEvent(event);
       });
-      lowcan.addEventListener("mousemove", (event) => {
-        if(this.game.gameOver) {
+      lowcan.addEventListener('mousemove', (event) => {
+        if (this.game.gameOver) {
           return;
         }
         const overKey = this.renderer.inKey(event.offsetX, event.offsetY);
@@ -122,14 +121,14 @@ class Wordle extends HTMLElement {
           this.renderer.renderKeys(this.game.keyboardStatus);
         }
       });
-      lowcan.addEventListener("mousedown", (event) => {
+      lowcan.addEventListener('mousedown', (event) => {
         const k = this.renderer.inKey(event.offsetX, event.offsetY);
         const isLetter = k.length === 1 && /[a-zA-Z]/.test(k);
         if (isLetter) {
           this.game.doLetter(k);
-        } else if (k === "⌫") {
+        } else if (k === '⌫') {
           this.game.doBackSpace();
-        } else if (k === "⏎") {
+        } else if (k === '⏎') {
           this.game.doEnter();
         }
       });
@@ -138,37 +137,37 @@ class Wordle extends HTMLElement {
 }
 
 class Game {
-  word: string = "abcde";
+  word: string = 'abcde';
   currentRow = 0;
   currentCol = 0;
   msg!: HTMLParagraphElement;
   gameOver = false;
 
-  private guesses = ["", "", "", "", "", ""];
-  private hints = ["", "", "", "", "", ""];
+  private guesses = ['', '', '', '', '', ''];
+  private hints = ['', '', '', '', '', ''];
   keyboardStatus: Record<string, string> = {};
 
   private readonly renderer: Renderer;
 
-  constructor(renderer: Renderer) {
+  constructor (renderer: Renderer) {
     this.renderer = renderer;
   }
 
-  newGame(): void {
+  newGame (): void {
     const ind = Math.floor(Math.random() * words.length);
     this.word = words[ind].toUpperCase();
     words.splice(ind, 1);
-    this.guesses = ["", "", "", "", "", ""];
-    this.hints = ["", "", "", "", "", ""];
+    this.guesses = ['', '', '', '', '', ''];
+    this.hints = ['', '', '', '', '', ''];
     this.currentRow = 0;
     this.currentCol = 0;
     this.keyboardStatus = {};
     this.gameOver = false;
-    this.msg.innerText = "";
+    this.msg.innerText = '';
     this.render();
   }
 
-  keyEvent(event: KeyboardEvent): void {
+  keyEvent (event: KeyboardEvent): void {
     if (this.currentRow >= this.guesses.length) {
       // game is over;
       return;
@@ -177,18 +176,18 @@ class Game {
     const isLetter = k.length === 1 && /[a-zA-Z]/.test(k);
     if (isLetter) {
       this.doLetter(k);
-    } else if (k === "Backspace") {
+    } else if (k === 'Backspace') {
       this.doBackSpace();
-    } else if (k === "Enter") {
+    } else if (k === 'Enter') {
       this.doEnter();
     }
   }
 
-  doLetter(k: string): void {
-    if(this.gameOver) {
+  doLetter (k: string): void {
+    if (this.gameOver) {
       return;
     }
-    this.msg.innerText = "";
+    this.msg.innerText = '';
     if (
       this.currentCol < 4 ||
       (this.currentCol === 4 && this.guesses[this.currentRow].length === 4)
@@ -199,11 +198,11 @@ class Game {
     }
   }
 
-  doBackSpace(): void {
-    if(this.gameOver) {
+  doBackSpace (): void {
+    if (this.gameOver) {
       return;
     }
-    this.msg.innerText = "";
+    this.msg.innerText = '';
     if (this.guesses[this.currentRow].length > 0) {
       this.guesses[this.currentRow] = this.guesses[this.currentRow].slice(
         0,
@@ -214,11 +213,11 @@ class Game {
     }
   }
 
-  doEnter(): void {
-    if(this.gameOver) {
+  doEnter (): void {
+    if (this.gameOver) {
       return;
     }
-    this.msg.innerText = "";
+    this.msg.innerText = '';
     const isWord = this.validateWord(this.guesses[this.currentRow]);
     if (isWord) {
       this.updateHints();
@@ -226,7 +225,7 @@ class Game {
       this.currentCol = 0;
       this.render();
       if (this.guesses[this.currentRow - 1] === this.word) {
-        this.msg.innerText = "YOU WIN!";
+        this.msg.innerText = 'YOU WIN!';
         this.gameOver = true;
       } else if (this.currentRow > 5) {
         this.msg.innerText = `The word was ${this.word}`;
@@ -235,7 +234,7 @@ class Game {
     }
   }
 
-  render(): void {
+  render (): void {
     this.renderer.render(
       this.guesses,
       [this.currentRow, this.currentCol],
@@ -244,19 +243,19 @@ class Game {
     );
   }
 
-  validateWord(word: string): boolean {
+  validateWord (word: string): boolean {
     if (word.length !== 5) {
-      this.msg.innerText = "Enter a 5 Letter Word";
+      this.msg.innerText = 'Enter a 5 Letter Word';
       return false;
     }
     if (!wordSet.has(word.toLowerCase())) {
-      this.msg.innerText = "Not in Word List";
+      this.msg.innerText = 'Not in Word List';
       return false;
     }
     return true;
   }
 
-  updateHints(): void {
+  updateHints (): void {
     // The encodes hints as:
     //  '0' no match
     //  '1' incorrect placement
@@ -266,8 +265,8 @@ class Game {
     // at once wouldn't correctly mark as 'no match' those letters
     // that are incorrectly placed but already matched elsewhere.
     const guess = this.guesses[this.currentRow];
-    let hint = "";
-    const correctPositions: boolean[] = Array(5).fill(false);
+    let hint = '';
+    const correctPositions = Array(5).fill(false);
     const wordLetterCount: Record<string, number> = {};
 
     // Populate wordLetterCount with counts of each letter in the target word
@@ -280,33 +279,23 @@ class Game {
     for (let i = 0; i < 5; i++) {
       const guessLetter = guess[i];
       if (guess[i] === this.word[i]) {
-        hint += "2";
+        hint += '2';
         correctPositions[i] = true;
         wordLetterCount[guessLetter]--;
-        this.keyboardStatus[guessLetter] = "2";
+        this.keyboardStatus[guessLetter] = '2';
       } else {
-        hint += "0";
-        if (
-          this.word.includes(guessLetter) &&
-          (wordLetterCount[guessLetter] ?? 0) > 0
-        ) {
-          this.keyboardStatus[guessLetter] =
-            this.keyboardStatus[guessLetter] === "2" ? "2" : "1"; // Update to yellow only if it's not already green
-        } else {
-          this.keyboardStatus[guessLetter] =
-            this.keyboardStatus[guessLetter] ?? "0"; // Default to grey if not already set
-        }
+        hint += '0';
       }
     }
 
     // Second pass to identify present but wrong positions (yellow)
     for (let i = 0; i < 5; i++) {
       const guessLetter = guess[i];
-      if (hint[i] === "0" && wordLetterCount[guessLetter] > 0) {
-        hint = hint.slice(0, i) + "1" + hint.slice(i + 1);
-        wordLetterCount[guessLetter]--;
-        this.keyboardStatus[guessLetter] =
-          this.keyboardStatus[guessLetter] === "2" ? "2" : "1"; // Update to yellow only if it's not already green
+      if (hint[i] === '0' && this.word.includes(guessLetter) && wordLetterCount[guessLetter] > 0) {
+        hint = hint.slice(0, i) + '1' + hint.slice(i + 1);
+        this.keyboardStatus[guessLetter] = this.keyboardStatus[guessLetter] === '2' ? '2' : '1'; // Update to yellow only if it's not already green
+      } else if (hint[i] === '0') {
+        this.keyboardStatus[guessLetter] = this.keyboardStatus[guessLetter] ?? '0'; // Default to grey if not already set
       }
     }
 
@@ -315,18 +304,18 @@ class Game {
 }
 
 class Renderer {
-  overKey: string = "";
+  overKey: string = '';
   private can!: HTMLCanvasElement;
   private ctx!: CanvasRenderingContext2D;
   private keyCan!: HTMLCanvasElement;
   private keyCtx!: CanvasRenderingContext2D;
-  private readonly letters = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM⌫⏎"];
+  private readonly letters = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM⌫⏎'];
   private readonly keySize = 30;
   private readonly keySpacing = 5;
   private readonly keyHOffset = [8, 20, 40];
-  private readonly colormap = { 0: "#DADADA", 1: "#EC9806", 2: "#3DED97" };
+  private readonly colormap = { 0: '#DADADA', 1: '#EC9806', 2: '#3DED97' };
 
-  setCanvas(
+  setCanvas (
     can: HTMLCanvasElement,
     ctx: CanvasRenderingContext2D,
     lowcan: HTMLCanvasElement,
@@ -334,38 +323,38 @@ class Renderer {
   ): void {
     this.can = can;
     this.ctx = ctx;
-    this.can.style.border = "1px solid black";
+    this.can.style.border = '1px solid black';
     this.can.width = 800;
     this.can.height = 1000;
-    this.can.style.width = `${this.can.width*0.4}px`;
-    this.can.style.height = `${this.can.height*0.4}px`;
+    this.can.style.width = `${this.can.width * 0.4}px`;
+    this.can.style.height = `${this.can.height * 0.4}px`;
 
     this.keyCan = lowcan;
     this.keyCtx = lowctx;
-    this.keyCan.style.border = "1px solid black";
+    this.keyCan.style.border = '1px solid black';
     this.keyCan.width = 360;
     this.keyCan.height = 120;
     this.keyCan.style.width = `${this.keyCan.width}px`;
     this.keyCan.style.height = `${this.keyCan.height}px`;
-    this.keyCan.style.marginTop = "15px";
+    this.keyCan.style.marginTop = '15px';
   }
 
-  render(
+  render (
     guesses: string[],
     position: number[],
     hints: string[],
     keyStatus: Record<string, string>
   ): void {
     this.ctx.clearRect(0, 0, 1000, 1000);
-    this.ctx.fillStyle = "#ded";
+    this.ctx.fillStyle = '#ded';
     this.ctx.fillRect(0, 0, 1000, 1200);
 
     // render blocks
     for (let i = 0; i < guesses.length; ++i) {
-      this.ctx.strokeStyle = "black";
+      this.ctx.strokeStyle = 'black';
 
       for (let ii = 0; ii < 5; ++ii) {
-        this.ctx.fillStyle = "#fff";
+        this.ctx.fillStyle = '#fff';
         if (hints.length > i) {
           const color = this.colormap[hints[i][ii]];
           if (color !== undefined) {
@@ -381,10 +370,10 @@ class Renderer {
     }
 
     // render letters
-    this.ctx.fillStyle = "#000";
-    this.ctx.font = "100px sans-serif";
-    this.ctx.textAlign = "center";
-    this.ctx.textBaseline = "bottom";
+    this.ctx.fillStyle = '#000';
+    this.ctx.font = '100px sans-serif';
+    this.ctx.textAlign = 'center';
+    this.ctx.textBaseline = 'bottom';
     for (let i = 0; i < guesses.length; ++i) {
       for (let ii = 0; ii < guesses[i].length; ++ii) {
         this.ctx.fillText(
@@ -398,18 +387,18 @@ class Renderer {
     this.renderKeys(keyStatus);
   }
 
-  renderKeys(status: Record<string, string>): void {
+  renderKeys (status: Record<string, string>): void {
     this.keyCtx.clearRect(0, 0, this.keyCan.width, this.keyCan.height);
-    this.keyCtx.strokeStyle = "black";
-    this.keyCtx.font = "24px sans-serif";
-    this.keyCtx.textAlign = "center";
-    this.keyCtx.textBaseline = "bottom";
+    this.keyCtx.strokeStyle = 'black';
+    this.keyCtx.font = '24px sans-serif';
+    this.keyCtx.textAlign = 'center';
+    this.keyCtx.textBaseline = 'bottom';
 
     for (let i = 0; i < this.letters.length; ++i) {
       for (let ii = 0; ii < this.letters[i].length; ++ii) {
         const letterStatus = status[this.letters[i][ii]];
         if (letterStatus === undefined) {
-          this.keyCtx.fillStyle = "#fff";
+          this.keyCtx.fillStyle = '#fff';
         } else {
           this.keyCtx.fillStyle = this.colormap[letterStatus];
         }
@@ -426,7 +415,7 @@ class Renderer {
         this.keyCtx.stroke();
         this.keyCtx.fill();
 
-        this.keyCtx.fillStyle = "#000";
+        this.keyCtx.fillStyle = '#000';
         this.keyCtx.fillText(
           this.letters[i].charAt(ii),
           this.keyHOffset[i] + 15 + ii * (this.keySize + this.keySpacing),
@@ -436,7 +425,7 @@ class Renderer {
     }
   }
 
-  inKey(x: number, y: number): string {
+  inKey (x: number, y: number): string {
     y -= 10;
     let row = null;
     if (y > 0 && y < this.keySize) {
@@ -453,7 +442,7 @@ class Renderer {
       row = 2;
     }
     if (row === null) {
-      return "";
+      return '';
     }
     x -= this.keyHOffset[row];
     x = x / (this.keySize + this.keySpacing);
@@ -465,7 +454,7 @@ class Renderer {
     ) {
       return this.letters[row].charAt(xind);
     }
-    return "";
+    return '';
   }
 }
-customElements.define("wordle-game", Wordle);
+customElements.define('wordle-game', Wordle);
