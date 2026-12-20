@@ -12,7 +12,9 @@ export interface Stats {
 // still playable without it, so failures are ignored.
 function load<T> (key: string): T | null {
   try {
-    return JSON.parse(localStorage.getItem(`wordle:${key}`) ?? 'null');
+    // Saves from before the game was renamed are under wordle:
+    const saved = localStorage.getItem(`fivesix:${key}`) ?? localStorage.getItem(`wordle:${key}`);
+    return JSON.parse(saved ?? 'null');
   } catch {
     return null;
   }
@@ -20,7 +22,7 @@ function load<T> (key: string): T | null {
 
 function save (key: string, value: unknown): void {
   try {
-    localStorage.setItem(`wordle:${key}`, JSON.stringify(value));
+    localStorage.setItem(`fivesix:${key}`, JSON.stringify(value));
   } catch {}
 }
 

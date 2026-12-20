@@ -9,7 +9,7 @@ export default defineConfig({
     minify: true,
     rollupOptions: {
       output: {
-        entryFileNames: 'wordle.js'
+        entryFileNames: 'fivesix.js'
       }
     }
   },

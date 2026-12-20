@@ -119,6 +119,6 @@ export class Game {
     const squares = { absent: '⬜', present: '🟨', correct: '🟩' };
     const score = this.won ? this.guesses.length : 'X';
     const rows = this.hints.map((row) => row.map((hint) => squares[hint]).join(''));
-    return [`Wordle ${score}/${MAX_GUESSES}`, '', ...rows].join('\n');
+    return [`FiveSix ${score}/${MAX_GUESSES}`, '', ...rows].join('\n');
   }
 }
