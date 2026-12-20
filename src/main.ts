@@ -24,7 +24,7 @@ function el<K extends keyof HTMLElementTagNameMap> (
 
 const reducedMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-class Wordle extends HTMLElement {
+class FiveSix extends HTMLElement {
   private game!: Game;
   private revealTimer: number | undefined;
 
@@ -41,7 +41,7 @@ class Wordle extends HTMLElement {
       el('style', {}, styles),
       el('div', { className: 'game' },
         el('header', {},
-          el('h1', {}, 'Wordle'),
+          el('h1', {}, 'FiveSix'),
           this.button('Stats', () => { this.showStats(); }),
           this.button('New Game', () => { this.newGame(); })
         ),
@@ -299,4 +299,4 @@ function setHint (element: HTMLElement, hint: string | undefined): void {
   }
 }
 
-customElements.define('wordle-game', Wordle);
+customElements.define('fivesix-game', FiveSix);
