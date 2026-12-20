@@ -1,0 +1,18 @@
+# Changelog
+
+## Unreleased
+
+- On a page with other things on it, the stats cover only the game, not the whole page
+- For sites: the game is an element, `<fivesix-game>`, to put straight into a page
+
+## v0.0.3 - 2026-12-20
+
+- A new name, FiveSix, and word lists of its own
+
+## v0.0.2 - 2026-12-20
+
+- README, license and screenshot come with the release
+
+## v0.0.1 - 2026-12-19
+
+First release.
