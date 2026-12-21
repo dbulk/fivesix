@@ -40,6 +40,7 @@ jobs:
         run: |
           name="fivesix-${GITHUB_REF_NAME//\//-}"
           cp LICENSE LICENSE-words screenshot.webp dist/
+          if [ -f screenshot-dark.webp ]; then cp screenshot-dark.webp dist/; fi
           (cd dist && zip -qr "../$name.zip" .)
           echo "ZIP=$name.zip" >> "$GITHUB_ENV"
 

@@ -34,34 +34,33 @@ class FiveSix extends HTMLElement {
   private readonly rows: HTMLElement[] = [];
   private readonly tiles: HTMLElement[][] = [];
   private readonly keys = new Map<string, HTMLButtonElement>();
+  private readonly page = el('div', { className: 'game' });
 
   constructor () {
     super();
     this.attachShadow({ mode: 'open' }).append(
       el('style', {}, styles),
-      el('div', { className: 'game' },
-        el('header', {},
-          el('h1', {}, 'FiveSix'),
-          this.button('Stats', () => { this.showStats(); }),
-          this.button('New Game', () => { this.newGame(); })
-        ),
-        this.message,
-        this.announcer,
-        this.buildBoard(),
-        this.buildKeyboard()
-      ),
+      this.page,
       this.dialog
     );
-    // The dialog's content has no padding of its own to click on, so a click
-    // that lands outside its box is on the backdrop.
-    this.dialog.addEventListener('click', (event) => {
-      const box = this.dialog.getBoundingClientRect();
-      const inside = event.clientX >= box.left && event.clientX <= box.right &&
-        event.clientY >= box.top && event.clientY <= box.bottom;
-      if (event.target === this.dialog && !inside) {
+    this.page.append(
+      el('header', {},
+        el('h1', {}, 'FiveSix'),
+        this.button('Stats', () => { this.showStats(); }),
+        this.button('New Game', () => { this.newGame(); })
+      ),
+      this.message,
+      this.announcer,
+      this.buildBoard(),
+      this.buildKeyboard()
+    );
+    // Pressing on the dimmed game around the dialog closes it. On press, not click, or the click that opens it would close it too.
+    this.addEventListener('pointerdown', (event) => {
+      if (this.dialog.open && !event.composedPath().includes(this.dialog)) {
         this.dialog.close();
       }
     });
+    this.dialog.addEventListener('close', () => { this.page.inert = false; });
   }
 
   connectedCallback (): void {
@@ -125,6 +124,15 @@ class FiveSix extends HTMLElement {
   }
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
+    // Keys typed into the page around the game, such as on its controls, are left alone
+    const { target } = event;
+    if (target !== this && target !== document.body && target !== document.documentElement) {
+      return;
+    }
+    if (this.dialog.open && event.key === 'Escape') {
+      this.dialog.close();
+      return;
+    }
     // Leave browser shortcuts like ctrl+R alone
     if (event.ctrlKey || event.metaKey || event.altKey || this.dialog.open) {
       return;
@@ -274,7 +282,9 @@ class FiveSix extends HTMLElement {
       el('div', { className: 'actions' }, ...actions)
     );
     if (!this.dialog.open) {
-      this.dialog.showModal();
+      // Not modal, which would shut off the whole page around the game as well
+      this.dialog.show();
+      this.page.inert = true;
     }
     actions[0].focus();
   }
