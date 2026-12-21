@@ -6,13 +6,14 @@ Guess the five-letter word in six tries.
 
 ## Put it on your site
 
-Unzip the [latest release](https://github.com/dbulk/fivesix/releases/latest) into a folder on your site and frame it:
+Unzip the [latest release](https://github.com/dbulk/fivesix/releases/latest) into a folder on your site, load its script, and put the game where you want it:
 
 ```html
-<iframe src="/fivesix/" title="FiveSix" width="100%" height="700"></iframe>
+<script type="module" src="/fivesix/fivesix.js"></script>
+<fivesix-game style="height: 700px"></fivesix-game>
 ```
 
-It fits whatever size the frame is and follows the light or dark setting. The game in progress and stats are kept in `localStorage` under `fivesix:`.
+It fills the box it's given, so give it a height, and follows the light or dark setting. The `index.html` in the folder plays it on a page of its own. The game in progress and stats are kept in `localStorage` under `fivesix:`.
 
 ## Development
 

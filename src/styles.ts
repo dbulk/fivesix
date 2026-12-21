@@ -10,7 +10,14 @@ export default `
   --correct: #3d8540;
   --flip: 450ms;
   --stagger: 220ms;
+  /* Fills the box it's given, and measures itself by it */
   display: block;
+  position: relative;
+  height: 100%;
+  min-height: 240px;
+  overflow: auto;
+  container-type: size;
+  background: var(--bg);
   color: var(--fg);
   font-family: system-ui, sans-serif;
 }
@@ -32,8 +39,7 @@ export default `
   align-items: center;
   gap: 12px;
   max-width: 500px;
-  height: 100vh;
-  height: 100dvh;
+  height: 100cqh;
   max-height: 780px;
   margin: 0 auto;
   padding: 10px 8px;
@@ -85,7 +91,7 @@ header button, dialog button { padding: 9px 14px; }
   min-height: 0;
   border: 2px solid var(--line);
   border-radius: 6px;
-  font-size: clamp(16px, 4.6vh, 32px);
+  font-size: clamp(16px, 4.6cqh, 32px);
   font-weight: 700;
   line-height: 1;
   text-transform: uppercase;
@@ -109,7 +115,7 @@ header button, dialog button { padding: 9px 14px; }
 .keys button {
   flex: 1 1 0;
   max-width: 44px;
-  height: clamp(38px, 7.5vh, 54px);
+  height: clamp(38px, 7.5cqh, 54px);
   padding: 0;
   text-transform: uppercase;
 }
@@ -122,27 +128,35 @@ header button, dialog button { padding: 9px 14px; }
 }
 
 /* Phones on their side: board and keyboard next to each other */
-@media (orientation: landscape) and (max-height: 500px) {
+@container (orientation: landscape) and (max-height: 500px) {
   .game {
     display: grid;
     grid-template: auto auto 1fr / auto minmax(0, 1fr);
     gap: 6px 20px;
     max-width: 900px;
   }
-  .board { grid-area: 1 / 1 / 4 / 2; height: calc(100vh - 20px); height: calc(100dvh - 20px); }
+  .board { grid-area: 1 / 1 / 4 / 2; height: calc(100cqh - 20px); }
   .keyboard { align-self: center; }
-  .keys button { height: clamp(38px, 15vh, 54px); }
-  .tile { font-size: clamp(16px, 8vh, 32px); }
+  .keys button { height: clamp(38px, 15cqh, 54px); }
+  .tile { font-size: clamp(16px, 8cqh, 32px); }
 }
 
+/* Over the game only, dimming it, as the page around it stays in use */
 dialog {
-  width: min(340px, calc(100vw - 32px));
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: min(340px, calc(100% - 32px));
+  height: fit-content;
+  max-height: calc(100% - 20px);
+  margin: auto;
+  overflow: auto;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / .45);
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--bg);
   color: var(--fg);
 }
-dialog::backdrop { background: rgb(0 0 0 / .45); }
 h2 { margin: 0 0 12px; font-size: 20px; }
 .totals { display: flex; justify-content: space-between; margin: 0 0 16px; text-align: center; }
 .totals div { display: flex; flex-direction: column-reverse; }
