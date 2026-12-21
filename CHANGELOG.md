@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.1.0 - 2026-12-20
 
 - On a page with other things on it, the stats cover only the game, not the whole page
 - For sites: the game is an element, `<fivesix-game>`, to put straight into a page
