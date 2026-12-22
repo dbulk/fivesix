@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "es2020",
-    "module": "es2022",
+    "module": "esnext", /* For importing JSON with a type, which node needs. */
     "moduleResolution": "Bundler",
     "types": ["node"], /* For the tests and vite.config.ts */
     "allowImportingTsExtensions": true, /* Lets node run the tests and scripts straight from source. */

@@ -1,6 +1,7 @@
-import answers from './words.json';
-import extraGuesses from './guesses.json';
-import { decode, encode, KEY_COUNT, scoreGuess, type Hint } from './score';
+import answers from './words.json' with { type: 'json' };
+import extraGuesses from './guesses.json' with { type: 'json' };
+import type { Random } from './random.ts';
+import { decode, encode, KEY_COUNT, scoreGuess, type Hint } from './score.ts';
 
 // Words that can be the answer are in words.json; guesses.json has the more
 // obscure ones that are accepted as guesses but never picked.
@@ -31,12 +32,12 @@ export class Game {
   }
 
   /** Start a game with a random word, avoiding the ones in `played`. */
-  static random (played: string[]): Game {
+  static random (played: string[], random: Random): Game {
     const seen = new Set(played);
     const fresh = answers.filter((w) => !seen.has(w));
     const pool = fresh.length > 0 ? fresh : answers;
-    const key = Math.floor(Math.random() * KEY_COUNT);
-    return new Game(encode(pool[Math.floor(Math.random() * pool.length)], key), key);
+    const key = Math.floor(random() * KEY_COUNT);
+    return new Game(encode(pool[Math.floor(random() * pool.length)], key), key);
   }
 
   /** Rebuild a saved game, or return null if the data isn't usable. */
