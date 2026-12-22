@@ -15,6 +15,23 @@ Unzip the [latest release](https://github.com/dbulk/fivesix/releases/latest) int
 
 It fills the box it's given, so give it a height, and follows the light or dark setting. The `index.html` in the folder plays it on a page of its own. The game in progress and stats are kept in `localStorage` under `fivesix:`.
 
+### Everyone's games
+
+By itself the game shows only the player's own stats. To show everyone's beside them, set the element's `counts` property to an object that keeps them:
+
+```js
+await customElements.whenDefined('fivesix-game');
+const everyone = { 'won-3': { mine: 12, total: 340, players: 25, behind: 20 } }; // and the other boards
+document.querySelector('fivesix-game').counts = {
+  async add (board) { return everyone; }, // this player has finished a game
+  async read () { return everyone; }
+};
+```
+
+- `board` is how the game ended: `'won-1'` to `'won-6'`, by the number of guesses, or `'lost'`. `scores.json`, beside the script, lists them.
+- For each board, `total` is everyone's games added up, which the game shows as a share of all of them. It doesn't use the rest: `mine` is the player's own count, `players` is how many there are, and `behind` is how many have fewer than this one.
+- After an error the game shows only the player's own.
+
 ## Development
 
 `npm install`, then `npm start` to play it, `npm test` and `npm run lint` to check it, and `npm run build` to write it to `dist/`. Pushing a version tag publishes a release.

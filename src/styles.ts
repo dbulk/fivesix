@@ -162,9 +162,14 @@ h2 { margin: 0 0 12px; font-size: 20px; }
 .totals div { display: flex; flex-direction: column-reverse; }
 .totals dt { font-size: 12px; }
 .totals dd { margin: 0; font-size: 26px; font-weight: 700; }
-.chart { margin: 0 0 16px; padding: 0; list-style: none; font-size: 14px; }
-.chart li { display: flex; gap: 8px; margin: 4px 0; }
-.chart span {
+.chart { width: 100%; margin: 0 0 16px; border-collapse: collapse; font-size: 14px; }
+.chart th, .chart td { padding: 2px 0 2px 8px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chart th:first-child { padding-left: 0; text-align: left; }
+.chart th { font-weight: 400; }
+.chart thead th { font-size: 12px; }
+.chart :is(th, td):nth-child(2) { width: 100%; text-align: left; }
+.bar {
+  display: block;
   min-width: 22px;
   padding: 1px 7px;
   border-radius: 3px;
@@ -172,7 +177,8 @@ h2 { margin: 0 0 12px; font-size: 20px; }
   color: #fff;
   text-align: right;
 }
-.chart .latest { background: var(--correct); }
+.latest { background: var(--correct); }
+.lost .latest { background: var(--present); }
 .actions { display: flex; gap: 8px; }
 .actions button { flex: 1; }
 .actions .primary { background: var(--correct); color: #fff; }
