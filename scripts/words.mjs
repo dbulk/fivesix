@@ -2,6 +2,7 @@
 // needed to change the lists: node scripts/words.mjs (uses curl, tar and unzip)
 //   12dicts: https://wordlist.aspell.net/12dicts/
 //   SCOWL:   https://wordlist.aspell.net/
+/* global console, URL */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
