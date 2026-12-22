@@ -1,5 +1,6 @@
 import { boardNames, boardOf, everyonesGames, myGames, shares, type Comparisons, type Counts } from './counts';
 import { Game, MAX_GUESSES, WORD_LENGTH } from './game';
+import { seeded } from './random';
 import { loadGame, loadPlayed, loadStats, recordResult, saveGame, savePlayed } from './storage';
 import styles from './styles';
 
@@ -216,7 +217,7 @@ class FiveSix extends HTMLElement {
   }
 
   private startGame (played: string[]): void {
-    this.game = Game.random(played);
+    this.game = Game.random(played, seeded(Date.now()));
     saveGame(this.game);
 
     this.message.textContent = '';
