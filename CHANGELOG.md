@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.2.1 - 2026-12-21
+
+- The game has its own icon for browser tabs and home screens
+
 ## v0.2.0 - 2026-12-21
 
 - Stats show the games you've lost too, and the share of your games that ended each way

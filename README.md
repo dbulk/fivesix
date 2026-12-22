@@ -13,7 +13,7 @@ Unzip the [latest release](https://github.com/dbulk/fivesix/releases/latest) int
 <fivesix-game style="height: 700px"></fivesix-game>
 ```
 
-It fills the box it's given, so give it a height, and follows the light or dark setting. The `index.html` in the folder plays it on a page of its own. The game in progress and stats are kept in `localStorage` under `fivesix:`.
+It fills the box it's given, so give it a height, and follows the light or dark setting. The `index.html` in the folder plays it on a page of its own. `icon.svg` and `apple-touch-icon.png` are the game's icons, for your pages to use. The game in progress and stats are kept in `localStorage` under `fivesix:`.
 
 ### Everyone's games
 
