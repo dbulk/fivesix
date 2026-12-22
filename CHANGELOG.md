@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.2.0 - 2026-12-21
+
+- Stats show the games you've lost too, and the share of your games that ended each way
+- For sites: set the element's `counts` and players also see everyone's shares
+
 ## v0.1.0 - 2026-12-20
 
 - On a page with other things on it, the stats cover only the game, not the whole page

@@ -1,4 +1,6 @@
+import { boardNames, boardOf, everyonesGames, myGames, shares, type Comparisons, type Counts } from './counts';
 import { Game, MAX_GUESSES, WORD_LENGTH } from './game';
+import { seeded } from './random';
 import { loadGame, loadPlayed, loadStats, recordResult, saveGame, savePlayed } from './storage';
 import styles from './styles';
 
@@ -25,6 +27,8 @@ function el<K extends keyof HTMLElementTagNameMap> (
 const reducedMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 class FiveSix extends HTMLElement {
+  /** Set by a page that counts everyone's games. Without it, there are only the player's own. */
+  counts: Counts | undefined = undefined;
   private game!: Game;
   private revealTimer: number | undefined;
 
@@ -187,10 +191,12 @@ class FiveSix extends HTMLElement {
     this.render();
     if (this.game.over) {
       recordResult(this.game);
+      const everyone = this.counts?.add(boardOf(this.game));
+      everyone?.catch(() => { /* Starting another game first leaves nobody else to catch it */ });
       this.revealTimer = window.setTimeout(() => {
         this.revealTimer = undefined;
         this.message.textContent = this.resultText();
-        this.showStats();
+        this.showStats(everyone);
       }, reducedMotion() ? 0 : REVEAL_MS);
     }
   }
@@ -211,7 +217,7 @@ class FiveSix extends HTMLElement {
   }
 
   private startGame (played: string[]): void {
-    this.game = Game.random(played);
+    this.game = Game.random(played, seeded(Date.now()));
     saveGame(this.game);
 
     this.message.textContent = '';
@@ -247,25 +253,20 @@ class FiveSix extends HTMLElement {
     }
   }
 
-  private showStats (): void {
-    const { wins, losses, streak, bestStreak } = loadStats();
-    const won = wins.reduce((a, b) => a + b, 0);
-    const played = won + losses;
+  private showStats (everyone = this.counts?.read()): void {
+    const stats = loadStats();
+    const { losses, streak, bestStreak } = stats;
+    const games = myGames(stats);
+    const played = games.reduce((a, b) => a + b, 0);
+    const won = played - losses;
     const totals: Array<[string, number | string]> = [
       ['Played', played],
       ['Won', played === 0 ? '–' : `${Math.round(100 * won / played)}%`],
       ['Streak', streak],
       ['Best', bestStreak]
     ];
-    const most = Math.max(1, ...wins);
     const finished = this.game.over && this.revealTimer === undefined;
 
-    const chart = wins.map((count, i) => {
-      const bar = el('span', {}, String(count));
-      bar.style.width = `${100 * count / most}%`;
-      bar.classList.toggle('latest', finished && this.game.won && this.game.guesses.length === i + 1);
-      return el('li', {}, String(i + 1), bar);
-    });
     const actions = finished
       ? [
           this.button('New Game', () => { this.newGame(); }, 'primary'),
@@ -278,7 +279,7 @@ class FiveSix extends HTMLElement {
       el('dl', { className: 'totals' },
         ...totals.map(([name, value]) => el('div', {}, el('dt', {}, name), el('dd', {}, String(value))))
       ),
-      el('ol', { className: 'chart', ariaLabel: 'Wins by number of guesses' }, ...chart),
+      this.gamesTable(games, finished ? boardOf(this.game) : undefined, everyone),
       el('div', { className: 'actions' }, ...actions)
     );
     if (!this.dialog.open) {
@@ -287,6 +288,36 @@ class FiveSix extends HTMLElement {
       this.page.inert = true;
     }
     actions[0].focus();
+  }
+
+  /** The player's own games by how they ended, joined by everyone's if they arrive */
+  private gamesTable (games: number[], latest?: string, everyone?: Promise<Comparisons>): HTMLTableElement {
+    const most = Math.max(1, ...games);
+    const mine = shares(games);
+    const heading = el('th', { scope: 'col' }, 'Everyone');
+    heading.style.visibility = 'hidden'; // keeps its place, so nothing moves when they arrive
+    const cells = boardNames.map(() => el('td'));
+    const rows = boardNames.map((name, i) => {
+      const bar = el('span', { className: 'bar' }, String(games[i]));
+      bar.style.width = `${100 * games[i] / most}%`;
+      bar.classList.toggle('latest', name === latest);
+      const label = name === 'lost' ? 'Lost' : String(i + 1);
+      return el('tr', { className: name }, el('th', { scope: 'row' }, label), el('td', {}, bar), el('td', {}, mine[i]));
+    });
+    const headings = el('tr', {}, ...['Guesses', 'Games', 'You'].map((text) => el('th', { scope: 'col' }, text)));
+    if (everyone !== undefined) {
+      headings.append(heading);
+      rows.forEach((row, i) => { row.append(cells[i]); });
+    }
+    everyone?.then((comparisons) => {
+      heading.style.visibility = '';
+      shares(everyonesGames(comparisons)).forEach((share, i) => { cells[i].textContent = share; });
+    }).catch(() => { /* The player's own are enough */ });
+
+    return el('table', { className: 'chart' },
+      el('thead', {}, headings),
+      el('tbody', {}, ...rows)
+    );
   }
 
   private async share (): Promise<void> {

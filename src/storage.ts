@@ -23,7 +23,7 @@ function load<T> (key: string): T | null {
 function save (key: string, value: unknown): void {
   try {
     localStorage.setItem(`fivesix:${key}`, JSON.stringify(value));
-  } catch {}
+  } catch { /* As above */ }
 }
 
 export const loadGame = (): SavedGame | null => load<SavedGame>('game');
