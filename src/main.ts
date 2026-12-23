@@ -1,8 +1,23 @@
+import { makeTiles } from './backdrop.ts';
 import { boardNames, boardOf, everyonesGames, myGames, shares, type Comparisons, type Counts } from './counts';
+import { el, reducedMotion } from './dom.ts';
 import { Game, MAX_GUESSES, WORD_LENGTH } from './game';
+import { LOGO } from './logo.ts';
 import { seeded } from './random';
 import { loadGame, loadPlayed, loadStats, recordResult, saveGame, savePlayed } from './storage';
+import { StartScreen } from './start.ts';
 import styles from './styles';
+
+const HELP = `Find the ${WORD_LENGTH}-letter word in ${MAX_GUESSES} guesses.
+
+Green: the right letter in the right place
+Gold, with a dashed edge: in the word, but somewhere else
+Gray: not in the word`;
+
+const CREDITS = `Made by Dave Bulkin
+Code under the MIT license
+Word lists from 12dicts by Alan Beale and SCOWL by Kevin Atkinson
+Logo lettering from Rubik One by Hubert and Fischer`;
 
 const KEY_ROWS = [
   [...'qwertyuiop'],
@@ -14,22 +29,11 @@ const PRAISE = ['Genius!', 'Magnificent!', 'Impressive!', 'Splendid!', 'Great!',
 // When the last tile finishes flipping; matches --flip and --stagger in styles.ts
 const REVEAL_MS = 4 * 220 + 450;
 
-function el<K extends keyof HTMLElementTagNameMap> (
-  tag: K,
-  props: Partial<HTMLElementTagNameMap[K]> = {},
-  ...children: Array<Node | string>
-): HTMLElementTagNameMap[K] {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
-
-const reducedMotion = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 class FiveSix extends HTMLElement {
   /** Set by a page that counts everyone's games. Without it, there are only the player's own. */
   counts: Counts | undefined = undefined;
   private game!: Game;
+  private saved: Game | null = null; // from before the start screen
   private revealTimer: number | undefined;
 
   private readonly message = el('p', { className: 'message', role: 'status' });
@@ -39,13 +43,27 @@ class FiveSix extends HTMLElement {
   private readonly tiles: HTMLElement[][] = [];
   private readonly keys = new Map<string, HTMLButtonElement>();
   private readonly page = el('div', { className: 'game' });
+  private readonly start = new StartScreen({
+    name: 'FiveSix',
+    logo: LOGO,
+    backdrop: makeTiles(),
+    onPlay: () => { this.play(true); },
+    onResume: () => { this.play(false); },
+    pages: {
+      Stats: () => this.statsContent(false),
+      'How to Play': () => [HELP],
+      Credits: () => [CREDITS]
+    }
+  });
+
 
   constructor () {
     super();
     this.attachShadow({ mode: 'open' }).append(
       el('style', {}, styles),
       this.page,
-      this.dialog
+      this.dialog,
+      this.start.element
     );
     this.page.append(
       el('header', {},
@@ -69,21 +87,34 @@ class FiveSix extends HTMLElement {
 
   connectedCallback (): void {
     document.addEventListener('keydown', this.onKeyDown);
-    const saved = Game.restore(loadGame());
+    this.dialog.close();
+    this.saved = Game.restore(loadGame());
+    this.page.hidden = true;
+    this.start.show(this.saved !== null && !this.saved.over && this.saved.guesses.length > 0);
+    this.start.focus();
+  }
+
+  private play (fresh: boolean): void {
+    this.start.hide();
+    this.page.hidden = false;
+    const { saved } = this;
     if (saved === null) {
       this.startGame(loadPlayed());
+      return;
+    }
+    this.game = saved;
+    if (fresh && (saved.over || saved.guesses.length > 0)) { // otherwise its word is still unseen
+      this.newGame();
     } else {
-      this.game = saved;
       this.render();
-      if (saved.over) {
-        this.message.textContent = this.resultText();
-      }
     }
   }
 
   disconnectedCallback (): void {
     document.removeEventListener('keydown', this.onKeyDown);
     clearTimeout(this.revealTimer);
+    this.revealTimer = undefined;
+    this.start.stop();
   }
 
   private button (label: string, onClick: () => void, className = ''): HTMLButtonElement {
@@ -131,6 +162,12 @@ class FiveSix extends HTMLElement {
     // Keys typed into the page around the game, such as on its controls, are left alone
     const { target } = event;
     if (target !== this && target !== document.body && target !== document.documentElement) {
+      return;
+    }
+    if (this.start.shown) {
+      if (event.key === 'Escape') {
+        this.start.back();
+      }
       return;
     }
     if (this.dialog.open && event.key === 'Escape') {
@@ -253,7 +290,8 @@ class FiveSix extends HTMLElement {
     }
   }
 
-  private showStats (everyone = this.counts?.read()): void {
+  /** The latest game stands out once it's finished */
+  private statsContent (finished: boolean, everyone = this.counts?.read()): HTMLElement[] {
     const stats = loadStats();
     const { losses, streak, bestStreak } = stats;
     const games = myGames(stats);
@@ -265,6 +303,15 @@ class FiveSix extends HTMLElement {
       ['Streak', streak],
       ['Best', bestStreak]
     ];
+    return [
+      el('dl', { className: 'totals' },
+        ...totals.map(([name, value]) => el('div', {}, el('dt', {}, name), el('dd', {}, String(value))))
+      ),
+      this.gamesTable(games, finished ? boardOf(this.game) : undefined, everyone)
+    ];
+  }
+
+  private showStats (everyone = this.counts?.read()): void {
     const finished = this.game.over && this.revealTimer === undefined;
 
     const actions = finished
@@ -276,10 +323,7 @@ class FiveSix extends HTMLElement {
 
     this.dialog.replaceChildren(
       el('h2', {}, finished ? this.resultText() : 'Stats'),
-      el('dl', { className: 'totals' },
-        ...totals.map(([name, value]) => el('div', {}, el('dt', {}, name), el('dd', {}, String(value))))
-      ),
-      this.gamesTable(games, finished ? boardOf(this.game) : undefined, everyone),
+      ...this.statsContent(finished, everyone),
       el('div', { className: 'actions' }, ...actions)
     );
     if (!this.dialog.open) {
