@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.3.0 - 2026-12-22
 
 - The game opens on a start screen, where you can carry on with your last game or start another. Stats, how to play and credits open inside it
 
