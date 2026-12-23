@@ -39,3 +39,5 @@ document.querySelector('fivesix-game').counts = {
 ## License
 
 [MIT](LICENSE), except for the word lists. They are made by `scripts/words.mjs` from Alan Beale's [12dicts](https://wordlist.aspell.net/12dicts/) and Kevin Atkinson's [SCOWL](https://wordlist.aspell.net/), under [their own terms](LICENSE-words). Keep that file with the game.
+
+The logo's lettering is from Rubik One by Hubert and Fischer, under the SIL Open Font License.
