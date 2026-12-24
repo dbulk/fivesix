@@ -1,3 +1,4 @@
+import { Store } from '@dbulk/game-shell';
 import { MAX_GUESSES, type Game, type SavedGame } from './game';
 
 export interface Stats {
@@ -8,28 +9,15 @@ export interface Stats {
   bestStreak: number
 }
 
-// Storage can be unavailable (private browsing, blocked cookies). The game is
-// still playable without it, so failures are ignored.
-function load<T> (key: string): T | null {
-  try {
-    // Saves from before the game was renamed are under wordle:
-    const saved = localStorage.getItem(`fivesix:${key}`) ?? localStorage.getItem(`wordle:${key}`);
-    return JSON.parse(saved ?? 'null');
-  } catch {
-    return null;
-  }
-}
+const store = new Store('fivesix:');
+const oldStore = new Store('wordle:'); // from before the game was renamed
 
-function save (key: string, value: unknown): void {
-  try {
-    localStorage.setItem(`fivesix:${key}`, JSON.stringify(value));
-  } catch { /* As above */ }
-}
+const load = <T>(key: string): T | null => (store.load(key) ?? oldStore.load(key)) as T | null;
 
 export const loadGame = (): SavedGame | null => load<SavedGame>('game');
 
 export function saveGame ({ code, key, guesses }: Game): void {
-  save('game', { code, key, guesses });
+  store.save('game', { code, key, guesses });
 }
 
 export function loadPlayed (): string[] {
@@ -37,7 +25,7 @@ export function loadPlayed (): string[] {
   return Array.isArray(played) ? played : [];
 }
 
-export const savePlayed = (played: string[]): void => { save('played', played); };
+export const savePlayed = (played: string[]): void => { store.save('played', played); };
 
 export function loadStats (): Stats {
   const stats = load<Stats>('stats');
@@ -57,5 +45,5 @@ export function recordResult (game: Game): void {
     stats.losses++;
     stats.streak = 0;
   }
-  save('stats', stats);
+  store.save('stats', stats);
 }
