@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.3.1 - 2026-12-23
+
+- For sites: set `byline` or `byline-logo` to put your name or logo on the start screen. It no longer says who made the game, which is under Credits
+
 ## v0.3.0 - 2026-12-22
 
 - The game opens on a start screen, where you can carry on with your last game or start another. Stats, how to play and credits open inside it

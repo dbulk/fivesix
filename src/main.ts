@@ -1,11 +1,10 @@
+import { StartScreen, bylineAttributes, el, hostByline, ownsKey, reducedMotion, type Comparisons, type Counts } from '@dbulk/game-shell';
 import { makeTiles } from './backdrop.ts';
-import { boardNames, boardOf, everyonesGames, myGames, shares, type Comparisons, type Counts } from './counts';
-import { el, reducedMotion } from './dom.ts';
+import { boardNames, boardOf, everyonesGames, myGames, shares } from './counts';
 import { Game, MAX_GUESSES, WORD_LENGTH } from './game';
 import { LOGO } from './logo.ts';
 import { seeded } from './random';
 import { loadGame, loadPlayed, loadStats, recordResult, saveGame, savePlayed } from './storage';
-import { StartScreen } from './start.ts';
 import styles from './styles';
 
 const HELP = `Find the ${WORD_LENGTH}-letter word in ${MAX_GUESSES} guesses.
@@ -30,6 +29,7 @@ const PRAISE = ['Genius!', 'Magnificent!', 'Impressive!', 'Splendid!', 'Great!',
 const REVEAL_MS = 4 * 220 + 450;
 
 class FiveSix extends HTMLElement {
+  static readonly observedAttributes = bylineAttributes;
   /** Set by a page that counts everyone's games. Without it, there are only the player's own. */
   counts: Counts | undefined = undefined;
   private game!: Game;
@@ -55,7 +55,6 @@ class FiveSix extends HTMLElement {
       Credits: () => [CREDITS]
     }
   });
-
 
   constructor () {
     super();
@@ -92,6 +91,11 @@ class FiveSix extends HTMLElement {
     this.page.hidden = true;
     this.start.show(this.saved !== null && !this.saved.over && this.saved.guesses.length > 0);
     this.start.focus();
+  }
+
+  /** A page around the game can say whose site it is, under the game's name */
+  attributeChangedCallback (): void {
+    this.start.setByline(hostByline(this));
   }
 
   private play (fresh: boolean): void {
@@ -159,9 +163,7 @@ class FiveSix extends HTMLElement {
   }
 
   private readonly onKeyDown = (event: KeyboardEvent): void => {
-    // Keys typed into the page around the game, such as on its controls, are left alone
-    const { target } = event;
-    if (target !== this && target !== document.body && target !== document.documentElement) {
+    if (!ownsKey(event, this)) {
       return;
     }
     if (this.start.shown) {

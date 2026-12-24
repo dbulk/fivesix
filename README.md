@@ -15,6 +15,14 @@ Unzip the [latest release](https://github.com/dbulk/fivesix/releases/latest) int
 
 It fills the box it's given, so give it a height, and follows the light or dark setting. The `index.html` in the folder plays it on a page of its own. `icon.svg` and `apple-touch-icon.png` are the game's icons, for your pages to use. The game in progress and stats are kept in `localStorage` under `fivesix:`.
 
+### Your name or logo
+
+Set `byline`, `byline-logo` or both, and the start screen shows them under the game's name. With `byline-logo-dark` too, it shows whichever logo suits its background:
+
+```html
+<fivesix-game byline="by Us" byline-logo="/logo.svg"></fivesix-game>
+```
+
 ### Everyone's games
 
 By itself the game shows only the player's own stats. To show everyone's beside them, set the element's `counts` property to an object that keeps them:
