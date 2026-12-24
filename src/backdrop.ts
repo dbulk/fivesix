@@ -1,4 +1,4 @@
-import { Scene } from './scene.ts';
+import { Scene } from '@dbulk/game-shell';
 
 const STILL = 5; // seconds in, with most of a word turned over
 const WORDS = ['HELLO', 'GAMES', 'LUCKY', 'GUESS', 'SMILE', 'WORDS', 'THINK', 'BRAVE'];
