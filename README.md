@@ -17,7 +17,7 @@ It fills the box it's given, so give it a height, and follows the light or dark 
 
 ### Your name or logo
 
-Set `byline`, `byline-logo` or both, and the start screen shows them under the game's name:
+Set `byline`, `byline-logo` or both, and the start screen shows them under the game's name. With `byline-logo-dark` too, it shows whichever logo suits its background:
 
 ```html
 <fivesix-game byline="by Us" byline-logo="/logo.svg"></fivesix-game>
