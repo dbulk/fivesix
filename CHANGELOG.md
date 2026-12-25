@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.0 - 2026-12-24
 
 - The board, keyboard and everything else grow to fill a big screen
 
