@@ -46,7 +46,7 @@ header { width: 100%; }
   aspect-ratio: 5 / 6;
   min-height: 0;
   max-width: 100%;
-  max-height: calc(400 * var(--px));
+  max-height: min(calc(490 * var(--px)), calc((100cqw - 16px) * 6 / 5)); /* or it would lose its shape */
 }
 
 .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: calc(5 * var(--px)); min-height: 0; }
@@ -98,15 +98,14 @@ header { width: 100%; }
     gap: calc(6 * var(--px)) calc(20 * var(--px));
     max-width: calc(900 * var(--px));
   }
-  .board { grid-area: 1 / 1 / 4 / 2; height: calc(100cqh - calc(20 * var(--px))); }
+  .board { grid-area: 1 / 1 / 4 / 2; height: calc(100cqh - calc(20 * var(--px))); max-height: none; }
   .keyboard { align-self: center; }
   .keys button { height: clamp(calc(38 * var(--px)), 15cqh, calc(54 * var(--px))); }
   .tile { font-size: clamp(calc(16 * var(--px)), 8cqh, calc(32 * var(--px))); }
 }
 
-/* With room for it, a larger board */
+/* With room for it, larger letters */
 @container (min-width: 1000px) and (min-height: 800px) {
-  .board { max-height: calc(490 * var(--px)); }
   .tile { font-size: calc(40 * var(--px)); }
 }
 

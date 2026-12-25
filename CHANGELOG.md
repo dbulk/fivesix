@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.4.1 - 2026-12-24
+
+- The board is bigger on a phone
+- Menu goes back to the start screen, where you can resume
+- For sites: the game fires `startopen` and `startclose` as its start screen opens and closes, so your page can make room for the play
+
 ## v0.4.0 - 2026-12-24
 
 - The board, keyboard and everything else grow to fill a big screen
