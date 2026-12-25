@@ -1,6 +1,6 @@
 {
   "name": "fivesix",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Guess the five-letter word in six tries",
   "scripts": {
     "start": "vite",
