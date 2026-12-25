@@ -67,6 +67,7 @@ class FiveSix extends HTMLElement {
     this.page.append(
       el('header', {},
         el('h1', {}, 'FiveSix'),
+        this.button('Menu', () => { this.showStart(this.game); }),
         this.button('Stats', () => { this.showStats(); }),
         this.button('New Game', () => { this.newGame(); })
       ),
@@ -87,9 +88,16 @@ class FiveSix extends HTMLElement {
   connectedCallback (): void {
     document.addEventListener('keydown', this.onKeyDown);
     this.dialog.close();
-    this.saved = Game.restore(loadGame());
+    this.showStart(Game.restore(loadGame()));
+  }
+
+  /** With the game to go back to, if there's one */
+  private showStart (saved: Game | null): void {
+    clearTimeout(this.revealTimer);
+    this.revealTimer = undefined;
+    this.saved = saved;
     this.page.hidden = true;
-    this.start.show(this.saved !== null && !this.saved.over && this.saved.guesses.length > 0);
+    this.start.show(saved !== null && !saved.over && saved.guesses.length > 0);
     this.start.focus();
   }
 
