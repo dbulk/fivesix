@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.1 - 2026-12-24
 
 - The board is bigger on a phone
 - Menu goes back to the start screen, where you can resume
