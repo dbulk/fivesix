@@ -1,4 +1,4 @@
-import { StartScreen, bylineAttributes, el, hostByline, ownsKey, reducedMotion, type Comparisons, type Counts } from '@dbulk/game-shell';
+import { StartScreen, bylineAttributes, el, hostByline, hostLogo, link, ownsKey, reducedMotion, type Comparisons, type Content, type Counts } from '@dbulk/game-shell';
 import { makeTiles } from './backdrop.ts';
 import { boardNames, boardOf, everyonesGames, myGames, shares } from './counts';
 import { Game, MAX_GUESSES, WORD_LENGTH } from './game';
@@ -13,10 +13,14 @@ Green: the right letter in the right place
 Gold, with a dashed edge: in the word, but somewhere else
 Gray: not in the word`;
 
-const CREDITS = `Made by Dave Bulkin
-Code under the MIT license
-Word lists from 12dicts by Alan Beale and SCOWL by Kevin Atkinson
-Logo lettering from Rubik One by Hubert and Fischer`;
+const REPO = 'https://github.com/dbulk/fivesix';
+
+const credits = (): Content => [
+  el('p', {}, 'Made by ', link('Dave Bulkin', 'https://dave.bulkin.net'),
+    '\nCode on ', link('GitHub', REPO), ', under the ', link('MIT license', `${REPO}/blob/main/LICENSE`),
+    '\nWord lists from ', link('12dicts', 'https://wordlist.aspell.net/12dicts/'), ' by Alan Beale and ', link('SCOWL', 'https://wordlist.aspell.net/'), ' by Kevin Atkinson',
+    '\nLogo lettering from ', link('Rubik One', 'https://github.com/google/fonts/tree/main/ofl/rubikone'), ' by Hubert and Fischer')
+];
 
 const KEY_ROWS = [
   [...'qwertyuiop'],
@@ -52,7 +56,7 @@ class FiveSix extends HTMLElement {
     pages: {
       Stats: () => this.statsContent(false),
       'How to Play': () => [HELP],
-      Credits: () => [CREDITS]
+      Credits: () => [...hostLogo(this), ...credits()]
     }
   });
 
